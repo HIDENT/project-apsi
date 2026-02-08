@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Bahan - H. Suganda</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <div class="brand"><h2>H. SUGANDA</h2></div>
+            <div class="menu">
+                <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="bahan.html" class="active"><i class="fas fa-boxes"></i> Data Bahan</a>
+            </div>
+        </div>
+        <div class="main-content">
+            <h1>Data Bahan Produksi</h1>
+            
+            <div class="card" style="margin-bottom: 20px;">
+                <h3>+ Tambah Bahan Master</h3>
+                <form id="formBahan" style="display:flex; gap:10px; margin-top:10px;">
+                    <input type="text" id="kode" placeholder="Kode (B001)" required>
+                    <input type="text" id="nama" placeholder="Nama Bahan" required>
+                    <input type="text" id="satuan" placeholder="Satuan" required>
+                    <input type="number" id="ambang" placeholder="Batas Min." required>
+                    <button type="submit" class="btn">Simpan</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama Bahan</th>
+                            <th>Satuan</th>
+                            <th>Ambang Batas</th>
+                            <th>Stok Saat Ini</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="5">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        checkAuth('pemilik');
+
+        async function loadData() {
+            try {
+                const data = await fetchData({ action: 'getBahan' });
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+                if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="5">Kosong</td></tr>'; return; }
+                
+                data.forEach(r => {
+                    tbody.innerHTML += `<tr>
+                        <td><b>${r.kode}</b></td>
+                        <td>${r.nama_bahan || r.nama}</td>
+                        <td>${r.satuan}</td>
+                        <td>${r.ambang_batas || r.ambang}</td>
+                        <td>${r.stok || 0}</td>
+                    </tr>`;
+                });
+            } catch(e) { tbody.innerHTML = '<tr><td colspan="5">Gagal koneksi.</td></tr>'; }
+        }
+        loadData();
+
+        document.getElementById('formBahan').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerText = '...'; btn.disabled = true;
+            
+            const payload = {
+                action: 'simpanBahanMaster',
+                kode: document.getElementById('kode').value,
+                nama: document.getElementById('nama').value,
+                satuan: document.getElementById('satuan').value,
+                ambang: document.getElementById('ambang').value
+            };
+            try {
+                await fetchData({ method: 'POST', body: payload });
+                alert("Bahan Berhasil Disimpan!");
+                location.reload();
+            } catch(e) { alert("Gagal simpan."); btn.innerText='Simpan'; btn.disabled=false; }
+        });
+    </script>
+</body>
+</html>

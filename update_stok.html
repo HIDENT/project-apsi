@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Stok - H. Suganda</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <div class="brand"><h2>H. SUGANDA</h2></div>
+            <div class="menu">
+                <a href="dashboard.html" id="btnBack"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="update-stok.html" class="active"><i class="fas fa-edit"></i> Update Stok</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h1>Update Stok Harian</h1>
+            
+            <div class="card" style="max-width: 600px; margin-top: 20px;">
+                <form id="formUpdate">
+                    <label><b>Pilih Bahan:</b></label>
+                    <select id="bahanSelect" required><option>Memuat...</option></select>
+                    
+                    <label><b>Jumlah Terpakai:</b></label>
+                    <input type="number" id="jumlah" placeholder="Contoh: 10" required>
+                    
+                    <label><b>Keterangan:</b></label>
+                    <input type="text" id="ket" placeholder="Keperluan..." required>
+
+                    <button type="submit" class="btn"><i class="fas fa-check-circle"></i> Update Stok</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // 1. Cek Login
+        const role = localStorage.getItem('role');
+        if(!role) window.location.href = 'index.html';
+
+        // --- FITUR BARU: GANTI TOMBOL KEMBALI JADI LOGOUT (KHUSUS PEKERJA) ---
+        const userRole = role.toLowerCase().trim();
+        
+        // Jika user BUKAN Pemilik dan BUKAN Admin (artinya Pekerja)
+        if (userRole !== 'pemilik' && userRole !== 'admin') {
+            const btn = document.getElementById('btnBack');
+            if(btn) {
+                // Ubah Tampilan jadi Logout
+                btn.innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
+                btn.href = "#"; // Matikan link ke dashboard
+                btn.style.backgroundColor = "rgba(231, 76, 60, 0.1)"; // Opsional: Merah tipis
+                btn.style.color = "#e74c3c"; // Teks Merah
+                
+                // Ubah Fungsi jadi Logout
+                btn.onclick = (e) => {
+                    e.preventDefault();
+                    logout(); // Panggil fungsi logout dari script.js
+                };
+            }
+        }
+
+        // 2. Load Data Bahan
+        async function init() {
+            try {
+                const data = await fetchData({ action: 'getBahan' });
+                const sel = document.getElementById('bahanSelect');
+                sel.innerHTML = '<option value="">- Pilih Bahan -</option>';
+                data.forEach(d => {
+                    const n = d.nama_bahan || d.nama;
+                    const s = d.stok || 0;
+                    sel.innerHTML += `<option value="${n}">${n} (Sisa: ${s})</option>`;
+                });
+            } catch(e) { console.error(e); }
+        }
+        init();
+
+        // 3. Handle Submit
+        document.getElementById('formUpdate').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerHTML = 'Memproses...'; btn.disabled = true;
+
+            const payload = {
+                action: 'updateStok',
+                bahan: document.getElementById('bahanSelect').value,
+                jumlah: document.getElementById('jumlah').value,
+                keterangan: document.getElementById('ket').value,
+                petugas: localStorage.getItem('nama')
+            };
+
+            try {
+                await fetchData({ method: 'POST', body: payload });
+                alert("Stok Berhasil Diupdate!");
+                location.reload();
+            } catch (err) {
+                alert("Gagal update stok.");
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Update Stok'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

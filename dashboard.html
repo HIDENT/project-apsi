@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - H. Suganda</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <div class="brand">
+                <h2>H. SUGANDA</h2>
+                <p>Inventory System</p>
+            </div>
+            <div class="menu">
+                <a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <header class="top-header">
+                <div class="greeting">
+                    <h1>Selamat Datang, <span id="userNameDisplay">Admin</span></h1>
+                    <p>Panel Kontrol Utama</p>
+                </div>
+                <div class="date-display" id="dateDisplay"></div>
+            </header>
+            
+            <div class="dashboard-grid">
+
+                <a href="supplier.html" class="menu-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Data Supplier</h3>
+                    <p>Kelola data pemasok</p>
+                </a>
+
+                <a href="bahan.html" class="menu-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <h3>Data Bahan Baku</h3>
+                    <p>Kelola master data bahan</p>
+                </a>
+
+                <a href="update_stok.html" class="menu-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h3>Update Stok Harian</h3>
+                    <p>Catat pemakaian produksi</p>
+                </a>
+
+                <a href="monitoring.html" class="menu-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <h3>Monitoring Stok</h3>
+                    <p>Cek sisa bahan real-time</p>
+                </a>
+                
+                <a href="transaksi.html" class="menu-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3>Input Pembelian</h3>
+                    <p>Barang masuk dari supplier</p>
+                </a>
+
+                <a href="laporan_bahan.html" class="menu-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h3>Laporan Bahan</h3>
+                    <p>Riwayat keluar barang</p>
+                </a>
+
+                <a href="laporan_biaya.html" class="menu-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h3>Laporan Biaya</h3>
+                    <p>Riwayat pengeluaran uang</p>
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        checkAuth('pemilik');
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('id-ID', options);
+    </script>
+</body>
+</html>

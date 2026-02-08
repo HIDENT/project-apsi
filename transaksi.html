@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Transaksi - H. Suganda</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <div class="brand"><h2>H. SUGANDA</h2></div>
+            <div class="menu">
+                <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="transaksi.html" class="active"><i class="fas fa-shopping-cart"></i> Transaksi</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h1>Input Transaksi Pengadaan</h1>
+            
+            <div class="card" style="max-width: 800px; margin-top: 20px;">
+                <form id="formTransaksi">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <label><b>Pilih Supplier:</b></label>
+                            <select id="supp" required><option>Memuat...</option></select>
+                        </div>
+                        <div>
+                            <label><b>Bahan Baku:</b></label>
+                            <select id="bah" required><option>Memuat...</option></select>
+                        </div>
+                        <div>
+                            <label><b>Jumlah (Qty):</b></label>
+                            <input type="number" id="jum" required>
+                        </div>
+                        <div>
+                            <label><b>Total Harga (Rp):</b></label>
+                            <input type="number" id="hrg" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn" style="margin-top: 20px;"><i class="fas fa-save"></i> Simpan Transaksi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        checkAuth('pemilik');
+
+        // Load Dropdown
+        async function init() {
+            try {
+                const sData = await fetchData({ action: 'getSupplier' });
+                const bData = await fetchData({ action: 'getBahan' });
+                
+                const sSel = document.getElementById('supp');
+                sSel.innerHTML = '<option value="">- Pilih Supplier -</option>';
+                sData.forEach(s => sSel.innerHTML += `<option value="${s.nama_supplier || s.nama}">${s.nama_supplier || s.nama}</option>`);
+
+                const bSel = document.getElementById('bah');
+                bSel.innerHTML = '<option value="">- Pilih Bahan -</option>';
+                bData.forEach(b => bSel.innerHTML += `<option value="${b.nama_bahan || b.nama}">${b.nama_bahan || b.nama}</option>`);
+            } catch(e) { console.error(e); }
+        }
+        init();
+
+        // Handle Submit
+        document.getElementById('formTransaksi').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerHTML = 'Memproses...'; btn.disabled = true;
+
+            const payload = {
+                action: 'simpanTransaksi',
+                supplier: document.getElementById('supp').value,
+                bahan: document.getElementById('bah').value,
+                jumlah: document.getElementById('jum').value,
+                total: document.getElementById('hrg').value
+            };
+
+            try {
+                await fetchData({ method: 'POST', body: payload });
+                alert("Transaksi Berhasil Disimpan!");
+                window.location.href = 'monitoring.html';
+            } catch (err) {
+                alert("Gagal menyimpan transaksi.");
+                btn.innerHTML = 'Simpan Transaksi'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Supplier - H. Suganda</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <div class="brand"><h2>H. SUGANDA</h2></div>
+            <div class="menu">
+                <a href="dashboard.html"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="supplier.html" class="active"><i class="fas fa-truck"></i> Data Supplier</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h1>Manajemen Data Supplier</h1>
+            
+            <div class="card" style="max-width: 600px; margin-top: 20px;">
+                <h3>+ Tambah Supplier Baru</h3>
+                <form id="formSupplier" style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
+                    <div>
+                        <label>Nama Supplier:</label>
+                        <input type="text" id="nama" placeholder="Contoh: Toko Kedelai Makmur" required>
+                    </div>
+                    <div>
+                        <label>Kontak (HP/WA):</label>
+                        <input type="text" id="kontak" placeholder="Contoh: 0812xxxxxxxx" required>
+                    </div>
+                    <div>
+                        <label>Alamat:</label>
+                        <input type="text" id="alamat" placeholder="Alamat Lengkap" required>
+                    </div>
+                    <button type="submit" class="btn"><i class="fas fa-save"></i> Simpan ke Database</button>
+                </form>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>Daftar Supplier</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Supplier</th>
+                            <th>Kontak</th>
+                            <th>Alamat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="4">Sedang memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        checkAuth('pemilik');
+
+        // 1. Ambil Data
+        async function loadData() {
+            try {
+                const data = await fetchData({ action: 'getSupplier' });
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+                
+                if(data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">Belum ada data.</td></tr>';
+                    return;
+                }
+
+                data.forEach(row => {
+                    const id = row.id || row.id_supplier || '-';
+                    const nama = row.nama || row.nama_supplier || '-';
+                    tbody.innerHTML += `<tr><td>${id}</td><td>${nama}</td><td>${row.kontak}</td><td>${row.alamat}</td></tr>`;
+                });
+            } catch (e) {
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="4">Gagal koneksi server.</td></tr>';
+            }
+        }
+        loadData();
+
+        // 2. Kirim Data
+        document.getElementById('formSupplier').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerHTML = 'Menyimpan...';
+            btn.disabled = true;
+
+            const payload = {
+                action: 'simpanSupplier',
+                nama: document.getElementById('nama').value,
+                kontak: document.getElementById('kontak').value,
+                alamat: document.getElementById('alamat').value
+            };
+
+            try {
+                await fetchData({ method: 'POST', body: payload });
+                alert("SUKSES! Data berhasil masuk ke Spreadsheet.");
+                location.reload();
+            } catch (err) {
+                console.error(err);
+                alert("GAGAL menyimpan data: " + err.message);
+                btn.innerHTML = '<i class="fas fa-save"></i> Simpan ke Database';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

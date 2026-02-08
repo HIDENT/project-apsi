@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Monitoring Stok</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <h2>H. SUGANDA</h2>
+            <div class="menu">
+                <a href="dashboard.html">Kembali</a>
+                <a href="monitoring.html" class="active">Monitoring</a>
+            </div>
+        </div>
+        <div class="main-content">
+            <h1>Monitoring Stok Gudang</h1>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr><th>Kode</th><th>Bahan</th><th>Stok Fisik</th><th>Satuan</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="5">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+        checkAuth('pemilik');
+        async function loadData() {
+            const data = await fetchData({ action: 'getBahan' });
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(row => {
+                // row.stok, row.ambang_batas (sesuaikan dengan header sheet)
+                let stok = parseFloat(row.stok); 
+                let ambang = parseFloat(row.ambang_batas);
+                let status = stok <= ambang 
+                    ? `<span class="badge danger">KRITIS</span>` 
+                    : `<span class="badge safe">AMAN</span>`;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${row.kode}</td>
+                        <td>${row.nama_bahan}</td>
+                        <td>${row.stok}</td>
+                        <td>${row.satuan}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+            });
+        }
+        loadData();
+    </script>
+</body>
+</html>

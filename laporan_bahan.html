@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Penggunaan Bahan - H. Suganda</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <h2>LAPORAN</h2>
+            <div class="menu">
+                <a href="dashboard.html">Kembali ke Dashboard</a>
+                <a href="laporan_bahan.html" class="active">Laporan Bahan</a>
+                <a href="laporan_biaya.html">Laporan Biaya</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header-print">
+                <h1>Laporan Riwayat Pemakaian Bahan</h1>
+                <p>Pabrik Tahu H. Suganda</p>
+                <p id="tanggalCetak" style="font-size: 0.9em; color: #666;"></p>
+            </div>
+
+            <div class="card no-print">
+                <button class="btn" onclick="window.print()">
+                    🖨️ Cetak Laporan (PDF)
+                </button>
+            </div>
+
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Nama Bahan</th>
+                            <th>Jumlah Keluar</th>
+                            <th>Keterangan</th>
+                            <th>Petugas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="5" style="text-align:center;">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // 1. Cek Keamanan (Hanya Pemilik)
+        checkAuth('pemilik');
+
+        // 2. Set Tanggal Cetak
+        document.getElementById('tanggalCetak').innerText = "Dicetak pada: " + new Date().toLocaleString('id-ID');
+
+        // 3. Ambil Data dari API
+        async function loadLaporan() {
+            try {
+                // Action 'getRiwayat' harus sudah ada di Code.gs (mengambil data sheet transaksi_keluar)
+                const data = await fetchData({ action: 'getRiwayat' });
+                const tbody = document.getElementById('tableBody');
+                
+                tbody.innerHTML = '';
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada riwayat pemakaian.</td></tr>';
+                    return;
+                }
+
+                // Render Baris Tabel
+                data.forEach(row => {
+                    // Pastikan nama property (row.tanggal, dll) sesuai dengan HEADER di Spreadsheet (huruf kecil/besar berpengaruh)
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${row.tanggal || '-'}</td>
+                            <td>${row.bahan || '-'}</td>
+                            <td>${row.jumlah || '0'}</td>
+                            <td>${row.keterangan || '-'}</td>
+                            <td>${row.petugas || '-'}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error(error);
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="5" style="color:red;">Gagal memuat data. Cek koneksi internet.</td></tr>';
+            }
+        }
+
+        loadLaporan();
+    </script>
+</body>
+</html>

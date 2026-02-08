@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Keuangan - H. Suganda</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="sidebar">
+            <h2>KEUANGAN</h2>
+            <div class="menu">
+                <a href="dashboard.html">Kembali ke Dashboard</a>
+                <a href="laporan_bahan.html">Laporan Bahan</a>
+                <a href="laporan_biaya.html" class="active">Laporan Biaya</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header-print">
+                <h1>Laporan Pengeluaran Belanja</h1>
+                <p>Pabrik Tahu H. Suganda</p>
+                <p id="tanggalCetak" style="font-size: 0.9em; color: #666;"></p>
+            </div>
+
+            <div class="card no-print">
+                <button class="btn" onclick="window.print()">
+                    🖨️ Cetak Laporan (PDF)
+                </button>
+            </div>
+
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Supplier</th>
+                            <th>Bahan Baku</th>
+                            <th>Jumlah Beli</th>
+                            <th>Total Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="5" style="text-align:center;">Memuat data...</td></tr>
+                    </tbody>
+                    <tfoot id="tableFooter" style="background-color: #f1f1f1; font-weight: bold;">
+                        </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        checkAuth('pemilik');
+        document.getElementById('tanggalCetak').innerText = "Dicetak pada: " + new Date().toLocaleString('id-ID');
+
+        async function loadLaporan() {
+            try {
+                // Action 'getBiaya' mengambil data sheet transaksi_masuk
+                const data = await fetchData({ action: 'getBiaya' });
+                const tbody = document.getElementById('tableBody');
+                const tfoot = document.getElementById('tableFooter');
+                
+                tbody.innerHTML = '';
+                let grandTotal = 0;
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada data transaksi.</td></tr>';
+                    return;
+                }
+
+                data.forEach(row => {
+                    // Konversi total ke angka murni untuk perhitungan
+                    // (Asumsi di spreadsheet isinya angka, bukan string Rp)
+                    let biaya = parseFloat(row.total) || 0; 
+                    grandTotal += biaya;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${row.tanggal}</td>
+                            <td>${row.supplier}</td>
+                            <td>${row.bahan}</td>
+                            <td>${row.jumlah}</td>
+                            <td>${formatRupiah(biaya)}</td>
+                        </tr>
+                    `;
+                });
+
+                // Tambahkan Baris Total di Bawah
+                tfoot.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align:right;">TOTAL PENGELUARAN PERIODE INI:</td>
+                        <td style="color: var(--danger);">${formatRupiah(grandTotal)}</td>
+                    </tr>
+                `;
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="5" style="color:red;">Gagal memuat data.</td></tr>';
+            }
+        }
+
+        loadLaporan();
+    </script>
+</body>
+</html>
